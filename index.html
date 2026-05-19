@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ujian Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page: #F6F7FB;
+      --panel: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --primary: #7C3AED;
+      --primary-soft: #F3E8FF;
+      --primary-border: #C084FC;
+      --finish: #F59E0B;
+      --finish-dark: #D97706;
+      --shadow: 0 10px 28px rgba(17, 24, 39, 0.07);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--text);
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .exam-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .exam-header {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .header-inner,
+    .content {
+      width: min(1240px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .exam-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .timer-box {
+      min-width: 214px;
+      padding: 10px 18px;
+      border: 1px solid rgba(124, 58, 237, 0.12);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+      color: var(--primary);
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.08);
+    }
+
+    .content {
+      flex: 1;
+      padding: 34px 0 42px;
+    }
+
+    .progress-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 22px;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 20px 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .progress-label {
+      margin: 0 0 12px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #EEF0F5;
+    }
+
+    .progress-fill {
+      width: 20%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--primary);
+    }
+
+    .progress-percent {
+      min-width: 58px;
+      padding: 8px 12px;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius);
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .exam-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .question-panel,
+    .nav-panel,
+    .bottom-actions {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .question-panel {
+      min-height: 430px;
+      padding: 32px;
+    }
+
+    .question-kicker {
+      display: inline-flex;
+      margin-bottom: 12px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .question-text {
+      margin: 0 0 26px;
+      max-width: 820px;
+      color: var(--text);
+      font-size: 23px;
+      font-weight: 650;
+      line-height: 1.45;
+      letter-spacing: 0;
+    }
+
+    .answer-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .answer-option {
+      position: relative;
+    }
+
+    .answer-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .answer-label {
+      display: flex;
+      min-height: 56px;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #FFFFFF;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .answer-label:hover {
+      border-color: var(--primary-border);
+      background: #FAF5FF;
+    }
+
+    .radio-mark {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      border: 2px solid #D1D5DB;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .answer-text {
+      font-size: 17px;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .answer-input:checked + .answer-label {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.08);
+    }
+
+    .answer-input:checked + .answer-label .radio-mark {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 4px #FFFFFF;
+      background: var(--primary);
+    }
+
+    .answer-input:focus-visible + .answer-label {
+      outline: 3px solid rgba(124, 58, 237, 0.24);
+      outline-offset: 2px;
+    }
+
+    .nav-panel {
+      padding: 28px;
+    }
+
+    .nav-title {
+      margin: 0;
+      color: var(--text);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .nav-subtitle {
+      margin: 6px 0 22px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .question-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .question-number {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #FFFFFF;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 800;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .question-number:hover {
+      border-color: var(--primary-border);
+      background: #FAF5FF;
+    }
+
+    .question-number.is-answered {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .question-number.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.22);
+    }
+
+    .finish-button {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--finish-dark);
+      border-radius: var(--radius);
+      background: var(--finish);
+      color: #FFFFFF;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 8px 16px rgba(245, 158, 11, 0.24);
+      transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .finish-button:hover {
+      background: var(--finish-dark);
+      box-shadow: 0 10px 18px rgba(245, 158, 11, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .bottom-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      padding: 14px 22px;
+    }
+
+    .nav-button {
+      min-width: 150px;
+      min-height: 46px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .nav-button.secondary {
+      border: 1px solid var(--primary);
+      background: #FFFFFF;
+      color: var(--primary);
+    }
+
+    .nav-button.primary {
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 8px 16px rgba(124, 58, 237, 0.18);
+    }
+
+    .nav-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .nav-button.secondary:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-button.primary:hover {
+      background: #6D28D9;
+      box-shadow: 0 10px 18px rgba(124, 58, 237, 0.22);
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(124, 58, 237, 0.26);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 920px) {
+      .exam-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-panel {
+        order: 2;
+      }
+
+      .question-grid {
+        grid-template-columns: repeat(10, minmax(42px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner,
+      .content {
+        width: min(100% - 28px, 1240px);
+      }
+
+      .header-inner {
+        min-height: auto;
+        padding: 14px 0;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .exam-title {
+        font-size: 16px;
+      }
+
+      .timer-box {
+        width: 100%;
+        min-width: 0;
+        font-size: 18px;
+      }
+
+      .content {
+        padding: 22px 0 30px;
+      }
+
+      .progress-panel {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 18px;
+      }
+
+      .progress-percent {
+        width: fit-content;
+      }
+
+      .question-panel,
+      .nav-panel {
+        padding: 22px;
+      }
+
+      .question-text {
+        font-size: 20px;
+      }
+
+      .answer-label {
+        align-items: flex-start;
+      }
+
+      .answer-text {
+        font-size: 16px;
+      }
+
+      .question-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+
+      .bottom-actions {
+        padding: 14px;
+      }
+
+      .nav-button {
+        min-width: 0;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .bottom-actions {
+        flex-direction: column;
+      }
+
+      .question-grid {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="exam-shell">
+    <header class="exam-header">
+      <div class="header-inner">
+        <h1 class="exam-title">Ujian - CRUD Menggunakan PHP dan MySQL</h1>
+        <div class="timer-box">02.30.00 Sisa waktu</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="progress-panel" aria-label="Progress pengerjaan">
+        <div>
+          <p class="progress-label">2 dari 10 soal selesai</p>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="progress-percent">20%</div>
+      </section>
+
+      <section class="exam-layout">
+        <article class="question-panel">
+          <span class="question-kicker">Soal 2</span>
+          <h2 class="question-text">Fungsi yang digunakan untuk membuat koneksi ke database MySQL di PHP adalah...</h2>
+
+          <ul class="answer-list">
+            <li class="answer-option">
+              <input class="answer-input" type="radio" name="answer" id="answer-a">
+              <label class="answer-label" for="answer-a">
+                <span class="radio-mark"></span>
+                <span class="answer-text">mysqli_close()</span>
+              </label>
+            </li>
+            <li class="answer-option">
+              <input class="answer-input" type="radio" name="answer" id="answer-b">
+              <label class="answer-label" for="answer-b">
+                <span class="radio-mark"></span>
+                <span class="answer-text">mysqli_connect()</span>
+              </label>
+            </li>
+            <li class="answer-option">
+              <input class="answer-input" type="radio" name="answer" id="answer-c">
+              <label class="answer-label" for="answer-c">
+                <span class="radio-mark"></span>
+                <span class="answer-text">mysqli_query()</span>
+              </label>
+            </li>
+            <li class="answer-option">
+              <input class="answer-input" type="radio" name="answer" id="answer-d" checked>
+              <label class="answer-label" for="answer-d">
+                <span class="radio-mark"></span>
+                <span class="answer-text">mysqli_fetch_array()</span>
+              </label>
+            </li>
+            <li class="answer-option">
+              <input class="answer-input" type="radio" name="answer" id="answer-e">
+              <label class="answer-label" for="answer-e">
+                <span class="radio-mark"></span>
+                <span class="answer-text">mysql_connect()</span>
+              </label>
+            </li>
+          </ul>
+        </article>
+
+        <aside class="nav-panel" aria-label="Navigasi soal">
+          <h2 class="nav-title">Navigasi Soal</h2>
+          <p class="nav-subtitle">Pilih nomor untuk berpindah soal</p>
+
+          <div class="question-grid">
+            <button class="question-number is-answered" type="button">1</button>
+            <button class="question-number is-answered is-active" type="button">2</button>
+            <button class="question-number" type="button">3</button>
+            <button class="question-number" type="button">4</button>
+            <button class="question-number" type="button">5</button>
+            <button class="question-number" type="button">6</button>
+            <button class="question-number" type="button">7</button>
+            <button class="question-number" type="button">8</button>
+            <button class="question-number" type="button">9</button>
+            <button class="question-number" type="button">10</button>
+          </div>
+
+          <button class="finish-button" type="button">Selesaikan Ujian</button>
+        </aside>
+      </section>
+
+      <nav class="bottom-actions" aria-label="Navigasi soal aktif">
+        <button class="nav-button secondary" type="button">Kembali</button>
+        <button class="nav-button primary" type="button">Selanjutnya</button>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>
